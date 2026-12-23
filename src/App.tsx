@@ -118,6 +118,7 @@ export default function App() {
   const isGuestMode = initialState.isGuestMode;
   const [editorOpen, setEditorOpen] = useState(false);
   const [coverOpened, setCoverOpened] = useState(false);
+  const [invitationUnlocked, setInvitationUnlocked] = useState(false);
   const [storageWarning, setStorageWarning] = useState(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -325,6 +326,49 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Lock page scrolling until guest clicks "Buka Undangan" on H1 Cover
+  useEffect(() => {
+    if (invitationUnlocked) {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      return;
+    }
+
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    const isInsideInteractivePanel = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      return Boolean(target.closest('[role="dialog"], aside'));
+    };
+
+    const preventScroll = (e: WheelEvent | TouchEvent) => {
+      if (isInsideInteractivePanel(e.target)) return;
+      e.preventDefault();
+    };
+
+    const preventScrollKeys = (e: KeyboardEvent) => {
+      if (isInsideInteractivePanel(e.target)) return;
+      const blocked = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'End', 'Home'];
+      if (blocked.includes(e.code) || e.key === ' ') {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    window.addEventListener('touchmove', preventScroll, { passive: false });
+    window.addEventListener('keydown', preventScrollKeys, { passive: false });
+
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+      window.removeEventListener('keydown', preventScrollKeys);
+    };
+  }, [invitationUnlocked]);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -393,10 +437,20 @@ export default function App() {
       if (id === 'pembuka' || id === 'rsvp') {
         await startMusicIfPaused();
       }
+      if (!invitationUnlocked && id !== 'cover') {
+        setInvitationUnlocked(true);
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return;
+      }
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
-    [startMusicIfPaused]
+    [invitationUnlocked, startMusicIfPaused]
   );
 
   const renderSectionDivider = () =>
@@ -502,44 +556,46 @@ export default function App() {
         </button>
       )}
 
-      {/* Desktop quiet vertical 8-page rail */}
-      <nav
-        aria-label="Navigasi 8 halaman undangan"
-        className="fixed left-7 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-3 lg:flex"
-      >
-        {SECTION_LINKS.map((item, idx) => {
-          const active = activeSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => scrollToSection(item.id)}
-              className="group flex items-center gap-2.5 text-left transition-opacity"
-            >
-              <span
-                className={`h-px transition-all duration-300 ${
-                  active ? 'w-8' : 'w-3.5 group-hover:w-6'
-                }`}
-                style={{
-                  backgroundColor: active
-                    ? design.accentColor
-                    : hexWithAlpha(design.goldColor, 0.78),
-                }}
-              />
-              <span
-                className={`font-display text-[10.5px] tracking-[0.18em] transition-colors ${
-                  active ? 'font-semibold' : 'opacity-72 group-hover:opacity-100'
-                }`}
-                style={{
-                  color: active ? design.accentColor : design.mutedColor,
-                }}
+      {/* Desktop quiet vertical 8-page rail (shown after clicking Buka Undangan) */}
+      {invitationUnlocked && (
+        <nav
+          aria-label="Navigasi 8 halaman undangan"
+          className="fixed left-7 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-3 lg:flex"
+        >
+          {SECTION_LINKS.map((item, idx) => {
+            const active = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className="group flex items-center gap-2.5 text-left transition-opacity"
               >
-                0{idx + 1}. {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+                <span
+                  className={`h-px transition-all duration-300 ${
+                    active ? 'w-8' : 'w-3.5 group-hover:w-6'
+                  }`}
+                  style={{
+                    backgroundColor: active
+                      ? design.accentColor
+                      : hexWithAlpha(design.goldColor, 0.78),
+                  }}
+                />
+                <span
+                  className={`font-display text-[10.5px] tracking-[0.18em] transition-colors ${
+                    active ? 'font-semibold' : 'opacity-72 group-hover:opacity-100'
+                  }`}
+                  style={{
+                    color: active ? design.accentColor : design.mutedColor,
+                  }}
+                >
+                  0{idx + 1}. {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       {/* Ambient floating petals & tap-bloom bursts */}
       <FloatingAtmosphere bursts={bursts} showAmbient={design.showPetals} />

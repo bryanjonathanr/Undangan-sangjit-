@@ -329,7 +329,7 @@ export const DEFAULT_INVITATION: InvitationData = {
   groomShort: 'Bryan',
   brideShort: 'Vilda',
   coverIntro:
-    'Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara Sangjit kami yang bersifat intimate. Mengingat jumlah tamu terbatas, satu undangan ini berlaku untuk maksimal 2 (dua) orang.',
+    'Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara Sangjit kami yang bersifat intimate.',
   guestSalutation: 'Kepada Yth.',
   guestNamePlaceholder: '[Nama Tamu]',
 
@@ -772,6 +772,21 @@ export function loadInitialInvitation(): { data: InvitationData; isGuestMode: bo
         merged.ribbonButtonText = '';
         try {
           window.localStorage.setItem(RIBBON_ONLY_FLAG, '1');
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      const COVER_INTRO_FLAG = 'sangjit_cover_intro_trimmed_v1';
+      if (!window.localStorage.getItem(COVER_INTRO_FLAG)) {
+        merged.coverIntro = merged.coverIntro
+          .replace(
+            /\s*Mengingat jumlah tamu terbatas,\s*satu undangan ini berlaku untuk maksimal 2\s*\(dua\)\s*orang\.?/gi,
+            ''
+          )
+          .trim();
+        try {
+          window.localStorage.setItem(COVER_INTRO_FLAG, '1');
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
         } catch {
           // Ignore storage errors
