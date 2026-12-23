@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "Rsvp": {
+      "title": "RSVP Entry",
+      "description": "Guest attendance confirmation submitted from the Sangjit invitation form.",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Formatted WIB submission timestamp displayed to host and written to Google Sheets."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Guest full name."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Hadir", "Tidak Hadir"],
+          "description": "Guest attendance status."
+        },
+        "guestCount": {
+          "type": "integer",
+          "description": "0 when Tidak Hadir, 1 or 2 when Hadir."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional warm wishes and prayers."
+        },
+        "syncedToSheet": {
+          "type": "boolean",
+          "description": "Whether this RSVP entry has been appended to the connected Google Spreadsheet."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the RSVP was created."
+        },
+        "sheetSyncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the RSVP was synced to Google Sheets by the host."
+        }
+      },
+      "required": ["timestamp", "fullName", "status", "guestCount", "message", "syncedToSheet", "createdAt"]
+    },
+    "HostSettings": {
+      "title": "Host Google Sheets Settings",
+      "description": "Private host-only configuration linking the RSVP list to a Google Spreadsheet.",
+      "type": "object",
+      "properties": {
+        "sheetUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Full Google Spreadsheet URL."
+        },
+        "spreadsheetId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Extracted Google Spreadsheet ID."
+        },
+        "spreadsheetName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Spreadsheet display title."
+        },
+        "sheetTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Active sheet tab name inside the spreadsheet."
+        },
+        "autoSyncEnabled": {
+          "type": "boolean",
+          "description": "Whether unsynced guest RSVPs automatically append to Google Sheets when host is signed in."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were last updated."
+        }
+      },
+      "required": ["sheetUrl", "spreadsheetId", "spreadsheetName", "sheetTitle", "autoSyncEnabled", "updatedAt"]
+    },
+    "PublicRsvpConfig": {
+      "title": "Public RSVP Apps Script Config",
+      "description": "Public read-only, host-write-only webhook endpoint pointing to the host's deployed Google Apps Script Web App (/exec).",
+      "type": "object",
+      "properties": {
+        "scriptUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "pattern": "^(|https://script\\.google\\.com/macros/s/[a-zA-Z0-9_\\-]+/exec)$",
+          "description": "Deployed Google Apps Script Web App URL ending in /exec, or empty string to disable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the Apps Script URL was last saved."
+        }
+      },
+      "required": ["scriptUrl", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/rsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/Rsvp" },
+      "description": "Public write-only guest RSVP submissions; readable, syncable, and deletable only by the verified host admin."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/HostSettings" },
+      "description": "Private host-only Google Sheets connection settings (only document id 'host')."
+    },
+    "/publicConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PublicRsvpConfig" },
+      "description": "Single public-read, host-write document ('rsvpScript') storing the validated Google Apps Script /exec endpoint so guests submit directly to the spreadsheet."
+    }
+  }
+}

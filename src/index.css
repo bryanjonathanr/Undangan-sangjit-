@@ -1,0 +1,440 @@
+@import "tailwindcss";
+
+:root {
+  --crimson: #3e6247;
+  --crimson-deep: #2b4732;
+  --crimson-soft: #6c8f73;
+  --gold: #b59b62;
+  --gold-light: #e4d4a8;
+  --gold-deep: #8c733d;
+  --silk-ivory: #fcfbf7;
+  --silk-blush: #eef2ea;
+  --silk-rose: #dfe6d9;
+  --ink: #2e3a2f;
+  --ink-muted: #5f715b;
+  --peacock-teal: #0e6f7b;
+  --peacock-blue: #184e77;
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-editorial: 'Lora', Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #dde3d8;
+  color: var(--ink);
+  font-family: var(--font-editorial);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 15%, rgba(252, 251, 247, 0.94), transparent 68%),
+    radial-gradient(ellipse 75% 55% at 85% 28%, rgba(210, 222, 204, 0.62), transparent 65%),
+    radial-gradient(ellipse 90% 60% at 50% 82%, rgba(190, 207, 184, 0.44), transparent 70%),
+    linear-gradient(180deg, #f3f5f0 0%, #e1e7dc 50%, #d5ddd0 100%);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+/* Ivory silk canvas with soft pinkish-red watercolor blooms & delicate gold weave (55% ivory / 35% pinkish red / 10% gold) */
+.silk-paper {
+  background-color: var(--silk-ivory);
+  background-image:
+    radial-gradient(ellipse 95% 48% at 50% 42%, rgba(252, 248, 242, 0.96) 0%, transparent 72%),
+    radial-gradient(ellipse 70% 36% at 100% 0%, color-mix(in srgb, var(--crimson) 24%, transparent) 0%, transparent 72%),
+    radial-gradient(ellipse 68% 36% at 0% 100%, color-mix(in srgb, var(--crimson) 28%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 62% 30% at 100% 96%, color-mix(in srgb, var(--crimson) 18%, transparent) 0%, transparent 68%),
+    radial-gradient(circle at 20% 14%, color-mix(in srgb, var(--gold) 12%, transparent) 0%, transparent 45%),
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--gold) 5%, transparent) 0px,
+      color-mix(in srgb, var(--gold) 5%, transparent) 1px,
+      transparent 1px,
+      transparent 10px
+    );
+}
+
+/* Gold metallic shimmer text */
+.gold-shimmer-text {
+  background: linear-gradient(
+    115deg,
+    var(--crimson) 0%,
+    var(--crimson) 26%,
+    var(--gold) 48%,
+    #f5e4b3 52%,
+    var(--crimson) 72%,
+    var(--crimson) 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foil-shine 7s ease-in-out infinite;
+}
+
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--gold) 65%, transparent) 20%,
+    color-mix(in srgb, var(--crimson) 70%, transparent) 50%,
+    color-mix(in srgb, var(--gold) 65%, transparent) 80%,
+    transparent 100%
+  );
+}
+
+.crimson-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--crimson) 70%, transparent) 50%,
+    transparent 100%
+  );
+}
+
+/* Keyframe Animations */
+@keyframes foil-shine {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg) rotateX(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--petal-opacity, 0.85);
+  }
+  50% {
+    transform: translate3d(var(--petal-drift, 40px), 52vh, 0) rotate(185deg) rotateX(60deg);
+  }
+  90% {
+    opacity: var(--petal-opacity, 0.85);
+  }
+  100% {
+    transform: translate3d(calc(var(--petal-drift, 40px) * -0.45), 112vh, 0) rotate(360deg) rotateX(120deg);
+    opacity: 0;
+  }
+}
+
+@keyframes mote-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  75% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(var(--mote-drift, 18px), -140px, 0) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes lantern-sway {
+  0%, 100% {
+    transform: rotate(-3.2deg);
+  }
+  50% {
+    transform: rotate(3.2deg);
+  }
+}
+
+@keyframes lantern-sway-alt {
+  0%, 100% {
+    transform: rotate(2.8deg);
+  }
+  50% {
+    transform: rotate(-2.8deg);
+  }
+}
+
+@keyframes branch-sway {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.4deg) translate3d(-2px, 3px, 0);
+  }
+}
+
+@keyframes blossom-breathe {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.028) translate3d(0, -2px, 0);
+  }
+}
+
+@keyframes crest-halo {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes crest-glint {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  55%, 100% {
+    transform: translateX(240%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes peacock-shimmer {
+  0%, 100% {
+    filter: drop-shadow(0 6px 14px rgba(14, 111, 123, 0.2));
+  }
+  50% {
+    filter: drop-shadow(0 8px 18px rgba(198, 151, 73, 0.35));
+  }
+}
+
+@keyframes gentle-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes bow-breathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.032);
+  }
+}
+
+@keyframes tail-sway-left {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.1deg);
+  }
+}
+
+@keyframes tail-sway-right {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-2.1deg);
+  }
+}
+
+@keyframes ribbon-pull-left {
+  0% {
+    transform: translate3d(18px, 0, 0) rotate(0deg) scaleX(0.18);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(-110px, 6px, 0) rotate(-6deg) scaleX(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-340px, 78px, 0) rotate(-20deg) scaleX(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes ribbon-pull-right {
+  0% {
+    transform: translate3d(-18px, 0, 0) rotate(0deg) scaleX(0.18);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(110px, 6px, 0) rotate(6deg) scaleX(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(340px, 78px, 0) rotate(20deg) scaleX(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes cloud-drift {
+  0%, 100% {
+    transform: translate3d(-8px, 0, 0);
+  }
+  50% {
+    transform: translate3d(10px, 0, 0);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tap-bloom {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(
+        calc(-50% + var(--bx, 0px)),
+        calc(-50% + var(--by, -40px))
+      )
+      scale(1.15)
+      rotate(var(--br, 120deg));
+    opacity: 0;
+  }
+}
+
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes seal-fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-lantern {
+  transform-origin: top center;
+  animation: lantern-sway 5.2s ease-in-out infinite;
+}
+
+.animate-lantern-alt {
+  transform-origin: top center;
+  animation: lantern-sway-alt 6.1s ease-in-out infinite;
+}
+
+.animate-branch {
+  transform-origin: top right;
+  animation: branch-sway 7.5s ease-in-out infinite;
+}
+
+.animate-branch-left {
+  transform-origin: top left;
+  animation: branch-sway 8.3s ease-in-out infinite reverse;
+}
+
+.animate-blossom-breathe {
+  transform-origin: bottom center;
+  animation: blossom-breathe 6.5s ease-in-out infinite;
+}
+
+.animate-crest-halo {
+  animation: crest-halo 4.8s ease-in-out infinite;
+}
+
+.animate-crest-glint {
+  animation: crest-glint 5.6s ease-in-out infinite;
+}
+
+.animate-peacock {
+  animation: peacock-shimmer 5.5s ease-in-out infinite;
+}
+
+.animate-gentle-bob {
+  animation: gentle-bob 2.4s ease-in-out infinite;
+}
+
+.animate-bow-breathe {
+  transform-origin: center center;
+  animation: bow-breathe 3.4s ease-in-out infinite;
+}
+
+.animate-cloud-drift {
+  animation: cloud-drift 12s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 12s linear infinite;
+}
+
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-lantern,
+  .animate-lantern-alt,
+  .animate-branch,
+  .animate-branch-left,
+  .animate-blossom-breathe,
+  .animate-crest-halo,
+  .animate-crest-glint,
+  .animate-peacock,
+  .animate-gentle-bob,
+  .animate-bow-breathe,
+  .animate-cloud-drift,
+  .animate-spin-slow,
+  .gold-shimmer-text {
+    animation: none !important;
+  }
+  .reveal-base {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

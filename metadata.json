@@ -1,0 +1,6 @@
+{
+  "name": "The Sangjit of Bryan & Vilda",
+  "description": "Undangan digital Sangjit Bryan Jonathan & Vilda — 7 Februari 2027, dengan desain klasik oriental, animasi lembut, dan alunan musik tradisional.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

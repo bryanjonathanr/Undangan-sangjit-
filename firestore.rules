@@ -1,0 +1,190 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isHostAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'bryanjonathan.r@gmail.com';
+    }
+
+    function isValidRsvp(data) {
+      return data.keys().hasAll([
+          'timestamp',
+          'fullName',
+          'status',
+          'guestCount',
+          'message',
+          'syncedToSheet',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'timestamp',
+          'fullName',
+          'status',
+          'guestCount',
+          'message',
+          'syncedToSheet',
+          'createdAt',
+          'sheetSyncedAt'
+        ])
+        && data.timestamp is string
+        && data.timestamp.size() >= 1
+        && data.timestamp.size() <= 64
+        && data.fullName is string
+        && data.fullName.size() >= 1
+        && data.fullName.size() <= 120
+        && data.status is string
+        && (data.status == 'Hadir' || data.status == 'Tidak Hadir')
+        && data.guestCount is int
+        && (
+          (data.status == 'Tidak Hadir' && data.guestCount == 0) ||
+          (data.status == 'Hadir' && data.guestCount >= 1 && data.guestCount <= 2)
+        )
+        && data.message is string
+        && data.message.size() <= 500
+        && data.syncedToSheet is bool
+        && data.createdAt is timestamp
+        && (!('sheetSyncedAt' in data) || data.sheetSyncedAt is timestamp);
+    }
+
+    function isValidHostSettings(data) {
+      return data.keys().hasAll([
+          'sheetUrl',
+          'spreadsheetId',
+          'spreadsheetName',
+          'sheetTitle',
+          'autoSyncEnabled',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sheetUrl',
+          'spreadsheetId',
+          'spreadsheetName',
+          'sheetTitle',
+          'autoSyncEnabled',
+          'updatedAt'
+        ])
+        && data.sheetUrl is string
+        && data.sheetUrl.size() <= 300
+        && data.spreadsheetId is string
+        && data.spreadsheetId.size() <= 120
+        && data.spreadsheetId.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.spreadsheetName is string
+        && data.spreadsheetName.size() <= 200
+        && data.sheetTitle is string
+        && data.sheetTitle.size() <= 120
+        && data.autoSyncEnabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicRsvpConfig(data) {
+      return data.keys().hasAll(['scriptUrl', 'updatedAt'])
+        && data.keys().hasOnly(['scriptUrl', 'updatedAt'])
+        && data.scriptUrl is string
+        && data.scriptUrl.size() <= 300
+        && data.scriptUrl.matches('^(|https://script\\.google\\.com/macros/s/[a-zA-Z0-9_\\-]+/exec)$')
+        && data.updatedAt is timestamp;
+    }
+
+    // Guest RSVP submissions:
+    // - Anyone (unauthenticated guests) may create a validated RSVP with syncedToSheet == false
+    // - Only verified host admin can read, list, mark synced, or delete
+    match /rsvps/{rsvpId} {
+      allow get: if isValidId(rsvpId) && isHostAdmin();
+      allow list: if isHostAdmin() && resource.data.fullName is string;
+
+      allow create: if isValidId(rsvpId)
+        && isValidRsvp(incoming())
+        && incoming().syncedToSheet == false
+        && !('sheetSyncedAt' in incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isHostAdmin()
+        && isValidId(rsvpId)
+        && isValidRsvp(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().timestamp == existing().timestamp
+        && incoming().fullName == existing().fullName
+        && incoming().status == existing().status
+        && incoming().guestCount == existing().guestCount
+        && incoming().message == existing().message
+        && incoming().diff(existing()).affectedKeys().hasOnly(['syncedToSheet', 'sheetSyncedAt'])
+        && incoming().syncedToSheet == true
+        && incoming().sheetSyncedAt == request.time;
+
+      allow delete: if isValidId(rsvpId) && isHostAdmin();
+    }
+
+    // Private host-only Google Sheets settings (single doc /settings/host)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'host' && isHostAdmin();
+      allow list: if false;
+
+      allow create: if isHostAdmin()
+        && isValidId(settingId)
+        && settingId == 'host'
+        && isValidHostSettings(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isHostAdmin()
+        && isValidId(settingId)
+        && settingId == 'host'
+        && isValidHostSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'sheetUrl',
+          'spreadsheetId',
+          'spreadsheetName',
+          'sheetTitle',
+          'autoSyncEnabled',
+          'updatedAt'
+        ])
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isHostAdmin() && isValidId(settingId) && settingId == 'host';
+    }
+
+    // Public-read, host-write-only Google Apps Script Web App endpoint (/publicConfig/rsvpScript)
+    // Allows unauthenticated guests opening the short link to submit straight to the spreadsheet
+    match /publicConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'rsvpScript';
+      allow list: if false;
+
+      allow create: if isHostAdmin()
+        && isValidId(configId)
+        && configId == 'rsvpScript'
+        && isValidPublicRsvpConfig(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isHostAdmin()
+        && isValidId(configId)
+        && configId == 'rsvpScript'
+        && isValidPublicRsvpConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['scriptUrl', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isHostAdmin() && isValidId(configId) && configId == 'rsvpScript';
+    }
+  }
+}
