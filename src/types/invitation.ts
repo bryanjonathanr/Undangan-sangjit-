@@ -383,10 +383,10 @@ export const DEFAULT_INVITATION: InvitationData = {
   musicSource: 'youtube',
   youtubeVideoId: 'AAevz83jmaY',
 
-  // Cover Depan (Pita pembuka)
+  // Cover Depan (Pita pembuka saja — tanpa nama maupun teks lain)
   ribbonTitle: '',
-  ribbonButtonText: 'Ketuk pita untuk membuka',
-  ribbonShowTitleCard: 'true',
+  ribbonButtonText: '',
+  ribbonShowTitleCard: 'false',
   ribbonShowSealGlyph: '囍',
 
   design: { ...DEFAULT_DESIGN },
@@ -761,6 +761,17 @@ export function loadInitialInvitation(): { data: InvitationData; isGuestMode: bo
         enforceBrideFirstOrder(merged);
         try {
           window.localStorage.setItem(BRIDE_FIRST_FLAG, '1');
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      const RIBBON_ONLY_FLAG = 'sangjit_ribbon_only_cover_v1';
+      if (!window.localStorage.getItem(RIBBON_ONLY_FLAG)) {
+        merged.ribbonShowTitleCard = 'false';
+        merged.ribbonButtonText = '';
+        try {
+          window.localStorage.setItem(RIBBON_ONLY_FLAG, '1');
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
         } catch {
           // Ignore storage errors

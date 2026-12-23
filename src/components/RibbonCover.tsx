@@ -58,7 +58,7 @@ export const RibbonCover: React.FC<RibbonCoverProps> = ({
   const hasCustomCoverImage = Boolean(sanitizeImageUrl(design.ribbonBgImage));
   const useImageBg = hasCustomCoverImage || (design.bgMode === 'image' && Boolean(safeBgImage));
   const displayedTitle = ribbonTitle.trim() || coverTitle;
-  const displayedButton = ribbonButtonText.trim() || 'Ketuk pita untuk membuka';
+  const displayedButton = ribbonButtonText.trim();
 
   const cardOpacity = Math.min(0.95, Math.max(0, design.ribbonCardOpacity));
   const cardPanelStyle: React.CSSProperties = {
@@ -377,36 +377,38 @@ export const RibbonCover: React.FC<RibbonCoverProps> = ({
           </div>
         )}
 
-        {/* CLEAN TAP BUTTON BELOW RIBBON (no guest name box) */}
-        <div
-          className="absolute inset-x-0 bottom-0 top-1/2 z-20 flex flex-col items-center justify-start px-7 pt-[112px] text-center sm:pt-[124px]"
-          style={{
-            opacity: isPulling ? 0 : 1,
-            transform: isPulling ? 'translate3d(0, 14px, 0)' : 'translate3d(0, 0, 0)',
-            transition: 'opacity 0.42s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleOpen();
-            }}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border px-5 py-2 font-display text-[10px] font-semibold tracking-[0.2em] uppercase shadow-[0_6px_18px_rgba(46,58,47,0.16)] transition-transform hover:scale-[1.03] active:scale-[0.97]"
+        {/* OPTIONAL TAP BUTTON BELOW RIBBON (hidden when text is cleared) */}
+        {displayedButton && (
+          <div
+            className="absolute inset-x-0 bottom-0 top-1/2 z-20 flex flex-col items-center justify-start px-7 pt-[112px] text-center sm:pt-[124px]"
             style={{
-              backgroundColor: hexWithAlpha(ivory, 0.92),
-              borderColor: hexWithAlpha(ribbonGold, 0.85),
-              color: ribbonAccent,
+              opacity: isPulling ? 0 : 1,
+              transform: isPulling ? 'translate3d(0, 14px, 0)' : 'translate3d(0, 0, 0)',
+              transition: 'opacity 0.42s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
-            <span
-              className="h-1.5 w-1.5 rounded-full animate-pulse"
-              style={{ backgroundColor: ribbonGold }}
-              aria-hidden="true"
-            />
-            <span>{displayedButton}</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOpen();
+              }}
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border px-5 py-2 font-display text-[10px] font-semibold tracking-[0.2em] uppercase shadow-[0_6px_18px_rgba(46,58,47,0.16)] transition-transform hover:scale-[1.03] active:scale-[0.97]"
+              style={{
+                backgroundColor: hexWithAlpha(ivory, 0.92),
+                borderColor: hexWithAlpha(ribbonGold, 0.85),
+                color: ribbonAccent,
+              }}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full animate-pulse"
+                style={{ backgroundColor: ribbonGold }}
+                aria-hidden="true"
+              />
+              <span>{displayedButton}</span>
+            </button>
+          </div>
+        )}
 
         {/* CENTER COUTURE FRENCH SATIN BOW & REAL UNTYING STREAMS */}
         <div
